@@ -1,5 +1,7 @@
 # 🎛️ WIDGET//CTL — settings app for the widgets
 
+**▶ [Try it live](https://slicingreaper.github.io/widgets/?ctl=1)**: theme and arrange the widgets in your browser.
+
 ![macOS](https://img.shields.io/badge/macOS-Übersicht-3ef0ff?style=flat-square&logo=apple&logoColor=white&labelColor=040914) ![Vibecoded](https://img.shields.io/badge/vibecoded-with%20Claude-ff5ad9?style=flat-square&labelColor=040914)
 
 A small menu-bar app that arranges and themes every widget in this collection. It writes one file, `~/Library/Application Support/STUDYTERM/widgets.json`, which every widget reads on its next refresh. After each change Übersicht is told to refresh, so you see it at once.
