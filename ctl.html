@@ -200,14 +200,16 @@ const G = { M: 40, MIN: 12, CW: 230, GAP: 12, CP: 242, RP: 47 };   // M = right 
 
 // ───────── state ─────────
 const S = { W: 1470, H: 919, global: { style: "terminal", scheme: "cyan" }, L: {}, sel: "all", hidden: false };
-const cols = () => Math.max(1, Math.floor((S.W - 2 * G.M - G.CW) / G.CP) + 1);
+// as many columns as fit with MIN margins, grid centred left/right like it is top/bottom
+const cols = () => Math.max(1, Math.floor((S.W - 2 * G.MIN + G.GAP) / G.CP));
+const rightM = () => Math.floor((S.W - (cols() * G.CP - G.GAP)) / 2);
 const rows = () => Math.max(1, Math.floor((S.H - 2 * G.MIN + G.GAP) / G.RP));
 const top0 = () => Math.floor((S.H - (rows() * G.RP - G.GAP)) / 2);   // grid sits centred, same gap top and bottom
 const span = (id) => Math.ceil((BY[id].h + G.GAP) / G.RP);
 // wide widgets span several columns: c = its RIGHTMOST column, it reaches cspan−1 columns further left
 const cspan = (id) => Math.max(1, Math.round((BY[id].w + G.GAP) / G.CP));
 const pos = (id, c, r) => px(c + cspan(id) - 1, r);   // top-left corner of widget id anchored at (c, r)
-const px = (c, r) => ({ x: S.W - G.M - G.CW - c * G.CP, y: top0() + r * G.RP });
+const px = (c, r) => ({ x: S.W - rightM() - G.CW - c * G.CP, y: top0() + r * G.RP });
 const inBounds = (id, p) => p.c >= 0 && p.c + cspan(id) <= cols() && p.r >= 0 && p.r + span(id) <= rows();
 const overlap = (a, pa, b, pb) => pa.c < pb.c + cspan(b) && pb.c < pa.c + cspan(a) && pa.r < pb.r + span(b) && pb.r < pa.r + span(a);
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -288,7 +290,7 @@ function load(cfg) {
   for (const w of WIDGETS) {
     const e = ws[w.id]; if (!e) continue;
     let c = e.col, r = e.row;
-    if (typeof c !== "number" && typeof e.x === "number") { c = Math.round((S.W - G.M - G.CW - e.x) / G.CP) - (cspan(w.id) - 1); r = Math.round((e.y - top0()) / G.RP); }
+    if (typeof c !== "number" && typeof e.x === "number") { c = Math.round((S.W - rightM() - G.CW - e.x) / G.CP) - (cspan(w.id) - 1); r = Math.round((e.y - top0()) / G.RP); }
     L[w.id] = { placed: e.placed !== false, c: typeof c === "number" ? c : w.def[0], r: typeof r === "number" ? r : w.def[1], style: e.style || null, scheme: e.scheme || null };
   }
   // screen changed or a bad file: anything that no longer fits goes to storage instead of overlapping
@@ -477,7 +479,7 @@ function targetAt(e) {
   const mr = $("#map").getBoundingClientRect(), pad = 30;
   if (e.clientX < mr.left - pad || e.clientX > mr.right + pad || e.clientY < mr.top - pad || e.clientY > mr.bottom + pad) return { kind: "none" };
   const gx = (e.clientX - drag.ox - mr.left) / scale, gy = (e.clientY - drag.oy - mr.top) / scale;
-  const c = Math.min(cols() - cspan(drag.id), Math.max(0, Math.round((S.W - G.M - G.CW - gx) / G.CP) - (cspan(drag.id) - 1)));
+  const c = Math.min(cols() - cspan(drag.id), Math.max(0, Math.round((S.W - rightM() - G.CW - gx) / G.CP) - (cspan(drag.id) - 1)));
   const r = Math.min(rows() - span(drag.id), Math.max(0, Math.round((gy - top0()) / G.RP)));
   return { kind: "map", c, r, res: resolveDrop(drag.id, c, r) };
 }
